@@ -36,6 +36,8 @@ interface SortableListProps<T> {
    renderItem: (item: T, index: number) => ReactNode;
    /** Accessible name for each drag handle, e.g. "Drag Unit 1". */
    getHandleLabel: (item: T, index: number) => string;
+   /** No dragging, e.g. while the list is filtered and a partial order can't be saved. */
+   disabled?: boolean;
 }
 
 // Vertical drag-and-drop list (mouse, touch and keyboard: focus a handle, Space, arrows, Space).
@@ -48,6 +50,7 @@ export function SortableList<T>({
    renderItem,
    getHandleLabel,
    itemClassName,
+   disabled,
 }: SortableListProps<T>) {
    const sensors = useSensors(
       useSensor(PointerSensor, { activationConstraint: { distance: POINTER_ACTIVATION_DISTANCE } }),
@@ -77,6 +80,7 @@ export function SortableList<T>({
                      id={getId(item)}
                      handleLabel={getHandleLabel(item, index)}
                      className={itemClassName}
+                     disabled={disabled}
                   >
                      {renderItem(item, index)}
                   </SortableItem>

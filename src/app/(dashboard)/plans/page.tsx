@@ -1,13 +1,21 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { PagePlaceholder } from '@/components/layout/PagePlaceholder';
+import { PageBody } from '@/components/layout/PageBody';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { PlanListView } from '@/components/plans/PlanListView';
 
-export const metadata: Metadata = { title: 'Plans & Prices' };
+export const metadata: Metadata = { title: 'Plans & pricing' };
 
-export default function PlansPricesPage() {
+export default function PlansPage() {
    return (
-      <PagePlaceholder
-         title="Plans & Prices"
-         description="Manage subscription plans, trials and prices in THB, USD and MMK."
-      />
+      <>
+         <PageHeader title="Plans & pricing" description="Set up learner and teacher subscription plans." />
+         <PageBody>
+            {/* Suspense: the tab and filters come from the URL (useSearchParams). */}
+            <Suspense>
+               <PlanListView />
+            </Suspense>
+         </PageBody>
+      </>
    );
 }
