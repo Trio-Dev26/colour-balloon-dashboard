@@ -14,8 +14,10 @@ import {
 } from '@/components/ui/alert-dialog';
 
 interface ConfirmDialogProps {
-   /** The element that opens the dialog (rendered as the trigger). */
-   trigger: ReactElement;
+   /** The element that opens the dialog. Leave it out and pass `open` to open it from elsewhere (e.g. a menu item). */
+   trigger?: ReactElement;
+   open?: boolean;
+   onOpenChange?: (open: boolean) => void;
    title: string;
    description: string;
    confirmLabel: string;
@@ -26,6 +28,8 @@ interface ConfirmDialogProps {
 // FR-CUR-012: every delete asks for confirmation first; so does publishing / unpublishing a module.
 export function ConfirmDialog({
    trigger,
+   open,
+   onOpenChange,
    title,
    description,
    confirmLabel,
@@ -33,8 +37,8 @@ export function ConfirmDialog({
    destructive,
 }: ConfirmDialogProps) {
    return (
-      <AlertDialog>
-         <AlertDialogTrigger render={trigger} />
+      <AlertDialog open={open} onOpenChange={onOpenChange}>
+         {trigger && <AlertDialogTrigger render={trigger} />}
          <AlertDialogContent>
             <AlertDialogHeader>
                <AlertDialogTitle>{title}</AlertDialogTitle>

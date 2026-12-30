@@ -48,6 +48,13 @@ export const quizKeys = {
    detail: (id: string) => [...quizKeys.all, 'detail', id] as const,
 };
 
+/** One list holds both tabs: the tab counts need both, and plans are few (not paginated). */
+export const planKeys = {
+   all: ['plans'] as const,
+   list: () => [...planKeys.all, 'list'] as const,
+   detail: (id: string) => [...planKeys.all, 'detail', id] as const,
+};
+
 export const catalogKeys = {
    all: ['catalog'] as const,
    levels: () => [...catalogKeys.all, 'levels'] as const,

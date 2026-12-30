@@ -44,5 +44,10 @@ export function formatRelativeTime(iso: string): string {
       : relativeFormatter.format(0, 'second');
 }
 
+const usdFormatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+
+/** 13 → "$13.00". */
+export const formatUsd = (dollars: number) => usdFormatter.format(dollars);
+
 /** 1 → "01" (unit number badge). */
 export const padNumber = (value: number) => String(value).padStart(2, '0');

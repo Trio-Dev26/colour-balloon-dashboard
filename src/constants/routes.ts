@@ -26,4 +26,8 @@ export const ROUTES = {
    questionPreview: (id: string) => `/questions/${id}`,
    editQuestion: (id: string) => `/questions/${id}/edit`,
    plans: '/plans',
+   /** The plans list on one tab (?audience=LEARNER|TEACHER). */
+   plansTab: (audience: string) => `/plans?audience=${audience}`,
+   newPlan: (audience: string) => `/plans/new?audience=${audience}`,
+   editPlan: (id: string) => `/plans/${id}/edit`,
 } as const;

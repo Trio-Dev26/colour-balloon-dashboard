@@ -48,6 +48,13 @@ export const QUIZ_PATHS = {
    questions: (id: string) => `/admin/quizzes/${id}/questions`,
 } as const;
 
+export const PLAN_PATHS = {
+   list: '/admin/plans',
+   detail: (id: string) => `/admin/plans/${id}`,
+   status: (id: string) => `/admin/plans/${id}/status`,
+   reorder: '/admin/plans/reorder',
+} as const;
+
 /** No timeout for the direct-to-storage PUT: a 200 MB upload outlives API_TIMEOUT_MS. */
 export const UPLOAD_TIMEOUT_MS = 0;
 
