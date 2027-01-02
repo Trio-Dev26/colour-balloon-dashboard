@@ -1,11 +1,5 @@
 import { z } from 'zod';
-import {
-   ACCEPTED_ANSWER_SEPARATOR,
-   BLANK_MARKER,
-   hasEnglishVersion,
-   QUESTION_LIMITS,
-   QUESTION_TYPE_LABELS,
-} from '@/constants/question';
+import { BLANK_MARKER, hasEnglishVersion, QUESTION_LIMITS, QUESTION_TYPE_LABELS } from '@/constants/question';
 import { htmlToText } from '@/lib/form';
 import type { AnswerItem, QuestionDetail, QuestionPayload, QuestionType } from '@/types/api/question.types';
 import type { LanguageCode } from '@/types/ui/common.types';
@@ -22,13 +16,6 @@ export type AnswerItemValues = z.infer<typeof itemSchema>;
 
 /** Blanks in a fill-in-the-blank prompt (D23). */
 export const countBlanks = (promptHtml: string) => (htmlToText(promptHtml).match(BLANK_MARKER) ?? []).length;
-
-/** Accepted answers of one blank, from the comma-separated form value (D23). */
-export const splitAccepted = (value: string) =>
-   value
-      .split(ACCEPTED_ANSWER_SEPARATOR)
-      .map((answer) => answer.trim())
-      .filter(Boolean);
 
 // FR-QB-002..007. The form keeps every type's answers, so switching type and back loses nothing;
 // only the chosen type's answers are checked and sent.
@@ -50,7 +37,8 @@ export const questionFormSchema = z
       explanationEn: z.string(),
       options: z.array(itemSchema.extend({ correct: z.boolean() })),
       trueFalse: z.enum(['true', 'false']).or(z.literal('')),
-      blanks: z.array(z.object({ accepted: z.string() })),
+      // One list per blank: each answer is its own chip, so commas inside an answer are kept (D23).
+      blanks: z.array(z.object({ accepted: z.array(z.string()) })),
       pairs: z.array(z.object({ id: z.string().optional(), left: itemSchema, right: itemSchema })),
       steps: z.array(itemSchema),
    })
@@ -72,8 +60,9 @@ export const questionFormSchema = z
             const count = countBlanks(values.promptMy);
             if (count === 0) issue(['promptMy'], 'Type ___ (three underscores) where each blank goes');
             values.blanks.slice(0, count).forEach((blank, i) => {
-               if (splitAccepted(blank.accepted).length === 0)
-                  issue(['blanks', i, 'accepted'], 'Add an accepted answer');
+               if (blank.accepted.length === 0) {
+                  issue(['blanks', i, 'accepted'], `Blank ${i + 1} needs at least one accepted answer`);
+               }
             });
             break;
          }
@@ -139,11 +128,7 @@ export function questionToFormValues(question: QuestionDetail): QuestionFormValu
    if ('options' in answers)
       values.options = answers.options.map(({ correct, ...item }) => ({ ...toItem(item), correct }));
    if ('correct' in answers) values.trueFalse = answers.correct ? 'true' : 'false';
-   if ('blanks' in answers) {
-      values.blanks = answers.blanks.map(({ accepted }) => ({
-         accepted: accepted.join(`${ACCEPTED_ANSWER_SEPARATOR} `),
-      }));
-   }
+   if ('blanks' in answers) values.blanks = answers.blanks.map(({ accepted }) => ({ accepted }));
    if ('pairs' in answers) {
       values.pairs = answers.pairs.map(({ id, left, right }) => ({ id, left: toItem(left), right: toItem(right) }));
    }
@@ -164,11 +149,7 @@ const toAnswers = (values: QuestionFormValues): QuestionPayload['answers'] => {
       case 'TRUE_FALSE':
          return { correct: values.trueFalse === 'true' };
       case 'FILL_BLANK':
-         return {
-            blanks: values.blanks
-               .slice(0, countBlanks(values.promptMy))
-               .map((blank) => ({ accepted: splitAccepted(blank.accepted) })),
-         };
+         return { blanks: values.blanks.slice(0, countBlanks(values.promptMy)) };
       case 'MATCHING':
          return {
             pairs: values.pairs.map(({ id, left, right }) => ({

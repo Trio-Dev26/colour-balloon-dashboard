@@ -3,13 +3,9 @@
 import { useEffect } from 'react';
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import { TagInput } from '@/components/common/form/TagInput';
-import { ACCEPTED_ANSWER_SEPARATOR } from '@/constants/question';
 import { getFieldError } from '@/lib/form';
-import { countBlanks, splitAccepted, type QuestionFormValues } from '@/schemas/question.schema';
+import { countBlanks, type QuestionFormValues } from '@/schemas/question.schema';
 import { ChoiceLetter } from './ChoiceLetter';
-
-/** Chips ⇄ the comma-separated form value, which the schema and API body already use. */
-const joinAccepted = (answers: string[]) => answers.join(`${ACCEPTED_ANSWER_SEPARATOR} `);
 
 // FR-QB-005 / D23: one row per blank in the question, numbered like the blank chips in the editor;
 // each blank accepts several answers, added as chips.
@@ -18,11 +14,12 @@ export function FillBlankAnswers() {
    const prompt = useWatch({ control, name: 'promptMy' });
    const count = countBlanks(prompt);
 
-   // Grow the list as blanks are typed; extra entries are kept (and ignored) so deleting a ___ by mistake loses nothing.
+   // The editor moves rows with their blanks as blanks are added or removed (QuestionContentFields); this only
+   // fills in rows for blanks that were already in the text, e.g. after switching the type to fill in the blank.
    useEffect(() => {
       const blanks = getValues('blanks');
       if (blanks.length < count) {
-         setValue('blanks', [...blanks, ...Array.from({ length: count - blanks.length }, () => ({ accepted: '' }))]);
+         setValue('blanks', [...blanks, ...Array.from({ length: count - blanks.length }, () => ({ accepted: [] }))]);
       }
    }, [count, getValues, setValue]);
 
@@ -54,9 +51,8 @@ export function FillBlankAnswers() {
                               <TagInput
                                  id={name}
                                  label={`Blank ${index + 1} accepted answers`}
-                                 tags={splitAccepted(field.value ?? '')}
-                                 onChange={(tags) => field.onChange(joinAccepted(tags))}
-                                 separator={ACCEPTED_ANSWER_SEPARATOR}
+                                 tags={field.value ?? []}
+                                 onChange={field.onChange}
                                  placeholder="Type and press Enter"
                                  invalid={!!error}
                               />
