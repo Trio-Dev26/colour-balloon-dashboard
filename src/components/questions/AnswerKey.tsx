@@ -1,4 +1,4 @@
-import { ArrowRightIcon } from 'lucide-react';
+import { ArrowRightIcon, CheckIcon } from 'lucide-react';
 import { ToneBadge } from '@/components/common/ToneBadge';
 import { CHOICE_LETTERS, sequenceSlotWord, TRUE_FALSE_CHOICES } from '@/constants/question';
 import type { QuestionAnswersByType, QuestionDetail } from '@/types/api/question.types';
@@ -42,8 +42,9 @@ export function AnswerKey({ question }: { question: Pick<QuestionDetail, 'type' 
                   <AnswerKeyRow key={index} marker={String(index + 1)}>
                      <span className="flex flex-wrap gap-1.5">
                         {blank.accepted.map((answer) => (
-                           <ToneBadge key={answer} tone="success" className="bg-success-border text-sm">
-                              {answer}
+                           <ToneBadge key={answer} tone="success" className="gap-1 bg-success-border text-sm">
+                              <CheckIcon className="size-3" aria-hidden />
+                              Accepted: {answer}
                            </ToneBadge>
                         ))}
                      </span>

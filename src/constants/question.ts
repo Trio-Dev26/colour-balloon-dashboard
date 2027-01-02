@@ -31,9 +31,6 @@ export const QUESTION_LIMITS = {
 /** D23: each run of three or more underscores in the prompt is a blank. */
 export const BLANK_MARKER = /_{3,}/g;
 
-/** Accepted answers for one blank are typed in one box, separated by this. */
-export const ACCEPTED_ANSWER_SEPARATOR = ',';
-
 /** Question images follow the module image rule (BR-16: JPG/PNG up to 20 MB). */
 export const QUESTION_IMAGE = MODULE_IMAGE;
 

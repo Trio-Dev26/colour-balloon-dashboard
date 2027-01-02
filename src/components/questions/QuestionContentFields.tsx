@@ -15,8 +15,6 @@ import { InsertBlankButton } from './InsertBlankButton';
 import { PromptImagesField } from './PromptImagesField';
 import { QuestionAnswersFields } from './QuestionAnswersFields';
 
-const FILL_BLANK_EXTENSIONS = [BlankChips];
-
 /** The form fields that change with the language (Q24); images and answers are shared. */
 const FIELDS = {
    my: { prompt: 'promptMy', explanation: 'explanationMy', name: 'Myanmar', note: '' },
@@ -28,8 +26,15 @@ const FIELDS = {
 // English is an optional translation, and fill in the blank has none. Both editors stay mounted (hidden), so
 // switching keeps the text and the editor history.
 export function QuestionContentFields() {
-   const { control, formState } = useFormContext<QuestionFormValues>();
+   const { control, formState, getValues, setValue } = useFormContext<QuestionFormValues>();
    const type = useWatch({ control, name: 'type' });
+   // Accepted answers follow their blank when blanks are added, removed or brought back by undo (D23).
+   const [blankExtensions] = useState(() => [
+      BlankChips.configure({
+         getAnswers: () => getValues('blanks'),
+         setAnswers: (answers) => setValue('blanks', answers),
+      }),
+   ]);
    const isFillBlank = type === 'FILL_BLANK';
    const hasEnglish = hasEnglishVersion(type);
    const [picked, setPicked] = useState<LanguageCode>(QUESTION_LANGUAGES[0].value);
@@ -65,7 +70,7 @@ export function QuestionContentFields() {
                            ? `Type the sentence in ${name} and insert a blank where the answer goes...`
                            : `Type the question in ${name}...`
                      }
-                     extensions={withBlanks ? FILL_BLANK_EXTENSIONS : undefined}
+                     extensions={withBlanks ? blankExtensions : undefined}
                      toolbarExtra={withBlanks ? (editor) => <InsertBlankButton editor={editor} /> : undefined}
                   />
                ) : (

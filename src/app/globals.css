@@ -186,12 +186,13 @@
     @apply pointer-events-none float-left h-0 text-placeholder;
     content: attr(data-placeholder);
   }
-  /* Fill-in-the-blank: each ___ (lib/blankChips.ts) shows as a numbered chip; the underscores stay as text. */
+  /* Fill-in-the-blank: each ___ (lib/blankChips.ts) shows as a numbered chip; the underscores stay as text.
+     Fixed height, shorter than a line: the Myanmar font is tall, so an inline box would cover the lines around it. */
   .tiptap-content {
     counter-reset: blank;
   }
   .tiptap-content .blank-chip {
-    @apply relative mx-0.5 rounded-sm border-b-2 border-primary bg-accent px-4 text-transparent;
+    @apply relative mx-0.5 inline-block h-4.5 rounded-sm border-b-2 border-primary bg-accent px-4 align-middle leading-4 text-transparent;
     counter-increment: blank;
   }
   .tiptap-content .blank-chip::after {
